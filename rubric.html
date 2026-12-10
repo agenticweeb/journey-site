@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubric Lab — weighted rubric scoring playground</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">journey<span>.lab</span></a>
+    <div class="links">
+      <a href="index.html">Journey</a>
+      <a href="rubric.html" class="active">Rubric Lab</a>
+      <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <section class="hero" style="padding-bottom: 30px;">
+    <h1>Rubric Lab — <span class="hl">a working rubric scorer</span>, not a mockup</h1>
+    <p class="sub">
+      Deterministic weighted scoring of submissions against atomic pass/fail checks —
+      the same method used to grade the UART RX task (gold 1.00 vs traps 0.80, separation 0.20).
+      Every outcome below is verified against real simulation runs, and the scorecard exports
+      to JSON/Markdown for annotation workflows. Click things. It computes.
+    </p>
+    <p class="sub" style="font-size: 14px;">
+      Methodology on display: <b>atomic checks</b> (one behavior each) · <b>explicit weights</b> (traps cost more) ·
+      <b>separation analysis</b> (gold strictly above every naive) · <b>calibration</b> (your marks vs verified ground truth).
+    </p>
+  </section>
+
+  <div class="controls">
+    <label>Rubric
+      <select id="rubric">
+        <option value="uart">UART RX repair — hidden checks (verified)</option>
+        <option value="llm">LLM answer grading — mini rubric</option>
+      </select>
+    </label>
+    <label id="candWrap">Candidate
+      <select id="candidate"></select>
+    </label>
+    <p id="candNote" class="note" style="flex-basis: 100%; margin-top: 0;"></p>
+  </div>
+
+  <div class="lab-grid">
+    <div>
+      <div class="panel">
+        <h3 id="rubricName"></h3>
+        <p class="note" id="rubricNote" style="margin-top: -6px;"></p>
+        <div id="sampleWrap" style="display:none; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--panel-2);">
+          <div style="font-family: var(--mono); font-size: 12.5px; color: var(--accent-2);">SAMPLE EXCHANGE (flaws are deliberate)</div>
+          <p id="sampleQ" style="font-size: 13.5px; margin: 8px 0 4px;"></p>
+          <p id="sampleA" style="font-size: 13.5px; margin: 4px 0 0; color: var(--muted);"></p>
+        </div>
+        <div id="items"></div>
+        <div class="toolbar">
+          <button class="btn small ghost" id="loadVerified">Load verified marks</button>
+          <button class="btn small ghost" id="clearMarks">Clear marks</button>
+          <button class="btn small ghost" id="exportJson">Export JSON</button>
+          <button class="btn small ghost" id="exportMd">Export Markdown</button>
+        </div>
+        <p class="note">“Load verified marks” fills the checks with the candidate's actual measured outcome vector, so you can watch the weighted engine reproduce the platform score. “Clear marks” then lets you score blind and calibrate yourself against it.</p>
+      </div>
+
+      <div class="panel" id="matrixWrap" style="margin-top: 16px;">
+        <h3>Verified separation matrix</h3>
+        <table class="data matrix" id="matrix"></table>
+        <p class="note" id="matrixNote"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Live score</h3>
+      <div class="scorebox">
+        <div class="big" id="bigScore">0.00</div>
+        <div class="pts" id="pts">0 / 0 weighted points · 0/0 items marked</div>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <div id="dims"></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="note">
+        Unmarked checks count as 0 and are shown in “items marked”, so partial scoring is never
+        hidden. Weights come from the real grading harness: C1=1, C2=2, C3=2, C4=3, C5=1, C6=1 —
+        that is why one wrong timing constant costs 0.20 and a broken FSM costs 0.80.
+      </p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    Built as part of an open learning journey — see the work at
+    <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">github.com/agenticweeb/ai-learning-journey</a>.
+    <span class="mono">No trackers, no backend, no build step.</span>
+  </div>
+</footer>
+
+<script src="js/rubric.js"></script>
+</body>
+</html>

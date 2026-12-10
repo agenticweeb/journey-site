@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agenticweeb — AI learning journey</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">journey<span>.lab</span></a>
+    <div class="links">
+      <a href="index.html" class="active">Journey</a>
+      <a href="rubric.html">Rubric Lab</a>
+      <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>An open learning journey:<br><span class="hl">RTL repair → task authorship → rubric engineering → agents</span></h1>
+    <p class="sub">
+      Every number on this page comes out of real simulation runs and a public repo —
+      no vibes, no guesswork. The current build phase pairs each shipped artifact
+      with a free-certificate learning track.
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="num">1.00</div><div class="lbl">gold UART RX fix — hidden checks</div></div>
+      <div class="stat"><div class="num">0.20</div><div class="lbl">separation vs. trap designs</div></div>
+      <div class="stat"><div class="num">800/800</div><div class="lbl">random-seed sweep, both compilers</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">designs in the verified matrix</div></div>
+    </div>
+    <p style="margin-top: 18px;">
+      <a class="btn solid" href="rubric.html">Open Rubric Lab</a>
+      <a class="btn" href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">Read the repo</a>
+    </p>
+  </header>
+
+  <section class="block">
+    <h2>Timeline</h2>
+    <p class="lead">One artifact per week, each one graded or verified — the journal lives in the repo, the showcase lives here.</p>
+    <ul class="tl">
+      <li>
+        <div class="wk">week 1 — diagnosis</div>
+        <h3>Repaired a shipped-but-broken UART receiver</h3>
+        <p>The starter's 2-state FSM never re-arms: <span class="nums">framing_err</span> pulses on an
+        <span class="nums">8680</span>-cycle metronome (<span class="nums">75748, 84428, …</span>) — 10 spurious errors on the
+        sustained bench trace, <span class="nums">0</span> after the fix.</p>
+      </li>
+      <li>
+        <div class="wk">week 2 — authorship</div>
+        <h3>Authored the grading contract and two trap designs</h3>
+        <p>PROMPT.md + a 20-step build plan, plus two plausible-but-wrong variants:
+        <span class="nums">cpb=870</span> (stop lands at <span class="nums">8264</span>, outside the tester window
+        <span class="nums">8248±2</span>) and edge-resync without mid-bit verification. Measured separation from gold:
+        <span class="nums">1.00 − 0.80 = 0.20</span>.</p>
+      </li>
+      <li>
+        <div class="wk">week 3 — verification</div>
+        <h3>Independent verification rig, two compilers</h3>
+        <p>Icarus 13.0 and Verilator 5 both agree with the local matrix — byte-level closure,
+        <span class="nums">800/800</span> seed sweep, lint audit with a behavior-neutral remedy. The naive
+        <span class="nums">fifo32</span> variant confirmed: a bigger FIFO does not fix a broken FSM (<span class="nums">0.20</span>).</p>
+      </li>
+      <li>
+        <div class="wk">week 4 — shipping (now)</div>
+        <h3>This site + Rubric Lab on Cloudflare Pages</h3>
+        <p>Static, zero build step, zero backend. Rubric Lab turns the weighted-check methodology into a
+        working scorer with calibration against verified ground truth. Next: UART timing visualizer,
+        then an LLM-hooked rubric agent.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>Build tracks</h2>
+    <p class="lead">Build as we learn: each track produces a deployed artifact and a certificate-track skill.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="tag">Track A</div>
+        <h3>Journey portfolio</h3>
+        <p>This site — timeline, verified numbers, links into the repo. Deploys to Cloudflare Pages as a static site.</p>
+        <div class="status live">status: built · deploying</div>
+      </div>
+      <div class="card">
+        <div class="tag">Track B</div>
+        <h3>Rubric Lab</h3>
+        <p>A real weighted rubric scorer with verified fixtures, separation matrix and JSON/Markdown export — the seed of a rubric-scoring agent.</p>
+        <div class="status live">status: live on this site</div>
+      </div>
+      <div class="card">
+        <div class="tag">Track C</div>
+        <h3>UART timing visualizer</h3>
+        <p>Animated 868-cycle frame showing why 434 + 868k sampling tolerates 165 cycles of drift — teaching artifact for non-Verilog audiences.</p>
+        <div class="status next">status: next up</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Certificate spine</h2>
+    <p class="lead">Free, verifiable credentials paired with the build work — planned alongside, not replacing, shipped artifacts.</p>
+    <table class="data">
+      <tr><th>Program</th><th>What it certifies</th><th>Cost</th><th>Status</th></tr>
+      <tr><td>freeCodeCamp — Machine Learning with Python</td><td>ML fundamentals + TensorFlow, ~300 h curriculum</td><td class="mono">free</td><td>queued</td></tr>
+      <tr><td>Kaggle Learn micro-certs (Python, Pandas, Intro to ML)</td><td>Applied data skills, quick wins</td><td class="mono">free</td><td>queued</td></tr>
+      <tr><td>Google Skills Boost badges</td><td>Cloud + AI skill badges (monthly credit allowance)</td><td class="mono">free tier</td><td>queued</td></tr>
+      <tr><td>HackerRank skill certifications</td><td>Timed, proctored skill proofs</td><td class="mono">free</td><td>queued</td></tr>
+      <tr><td>Microsoft Virtual Training Days</td><td>Azure Fundamentals exam voucher</td><td class="mono">free</td><td>watching</td></tr>
+    </table>
+    <p class="note">Statuses are honest: nothing claimed as earned until it is. Shipped artifacts are the primary credential; these back them up.</p>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    Open journal: <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">github.com/agenticweeb/ai-learning-journey</a>
+    · <span class="mono">static site · no trackers · no build step</span>
+  </div>
+</footer>
+</body>
+</html>
