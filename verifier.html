@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifier — reproduce the UART grading yourself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">journey<em>.lab</em></a>
+    <div class="links">
+      <a href="index.html">Journey</a>
+      <a href="verifier.html" class="active">Verifier</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="lab.html">Key Lab</a>
+      <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow mono" style="color:var(--accent);font-size:11px;letter-spacing:.14em;text-transform:uppercase">01 — the instrument</div>
+        <h1>Reproduce it on your machine.<br><em>Audit it here.</em></h1>
+        <p class="lede">
+          Nothing on this page asks for trust. The evidence harness runs the real weighted
+          check matrix on <b>your</b> machine with <b>your</b> toolchain and hands you a
+          scorecard; this page reads the scorecard, shows the raw log, and cross-checks
+          known designs by content hash. If the numbers disagree, the disagreement is
+          displayed, not hidden.
+        </p>
+        <p class="lede" style="font-size:13.5px;color:var(--faint)">
+          Honest limitation: browsers cannot execute Verilog, so the simulation step is local.
+          In-browser simulation via Yosys/WASM is a named roadmap item — until then, the evidence
+          chain is: your run → scorecard.json → this audit view.
+        </p>
+      </div>
+      <dl class="meta-card">
+        <dt>harness</dt><dd>verify.py → checks.py <span class="a">(one code path)</span></dd>
+        <dt>reference toolchain</dt><dd>Icarus Verilog 13.0 (stable)</dd>
+        <dt>published</dt><dd>2026-12-10</dd>
+        <dt>scorecard schema</dt><dd>uart-verify-scorecard@1</dd>
+      </dl>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">01</span><h2>Get the lab</h2></div>
+    <p class="sec-sub">One bundle: the check bench, the fixtures (gold, starter, three traps), and the harness.</p>
+    <p>
+      <a class="btn primary" href="lab/uart-verify-lab.zip" download>download uart-verify-lab.zip</a>
+      <a class="btn ghost" href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">browse the repo</a>
+    </p>
+    <div class="terminal" style="margin-top:22px">
+      <span class="lbl">requirements — any of</span>
+      <span class="out">python 3.8+  ·  iverilog 12 or 13
+debian/ubuntu:  sudo apt install iverilog
+mac/homebrew:   brew install icarus-verilog
+any:            micromamba install -c conda-forge iverilog</span>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">02</span><h2>Run it</h2></div>
+    <p class="sec-sub">Point the harness at any design.v — yours, or a fixture. It scores the candidate and reproduces the full five-row matrix.</p>
+    <div class="terminal grid-bg">
+      <span class="lbl">commands you type</span>
+      <span class="cmd">bash verify.sh --design my_design.v</span>
+      <span class="out">
+gold_ref             checks[1 1 1 1 1 1]  score=1.00  shipped_bench(sanity=0, sustained=0)
+starter(as given)    checks[. 1 . . . .]  score=0.20  shipped_bench(sanity=0, sustained=10)
+naive_a_fifo32       checks[. 1 . . . .]  score=0.20  shipped_bench(sanity=0, sustained=10)
+naive_b_cpb870       checks[1 . 1 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)
+naive_c_edge_resync  checks[1 1 . 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)
+
+separation = gold 1.00 - max(naive) 0.80 = 0.20  -> <span class="ok">sound</span>
+
+candidate my_design.v
+                     checks[1 . 1 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)
+sha256 0af0de1b647eccd3ee4a5b021c12f7493d4cb4f0f90186f0e7072a42e310aa6a
+
+wrote scorecard.json (schema uart-verify-scorecard@1) and scorecard.log</span>
+    </div>
+    <p class="sec-sub" style="margin-top:14px; font-size:13px; color:var(--faint)">
+      That output block is what a run on Icarus 13.0 actually printed on 2026-12-10. Your toolchain version
+      lands in the scorecard — differences in behavior between toolchains are exactly what this instrument exists to catch.
+    </p>
+  </section>
+
+  <section class="block" id="audit">
+    <div class="sec-head"><span class="secnum">03</span><h2>Audit the scorecard</h2></div>
+    <p class="sec-sub">Drop the file here — everything renders client-side, nothing is uploaded anywhere.</p>
+
+    <div class="dropzone" id="dropzone">
+      <div class="big">drop scorecard.json here</div>
+      <div style="margin:10px 0 16px">or</div>
+      <input type="file" id="fileInput" accept=".json,application/json" style="color:var(--muted);font-family:var(--font-mono);font-size:13px">
+      <div style="margin-top:16px">
+        <button class="btn small ghost" id="loadExample">load the shipped example (naive_b, real run)</button>
+      </div>
+    </div>
+
+    <div id="report" style="display:none; margin-top:26px"></div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    The check bench, fixtures and harness ship in the bundle — publish-or-not of the bench is an authoring decision, and it is documented in the repo.
+    <a class="accent" href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">github.com/agenticweeb/ai-learning-journey</a>
+    <span class="mono"> · static pages · no backend · no trackers</span>
+  </div>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/verifier.js"></script>
+</body>
+</html>

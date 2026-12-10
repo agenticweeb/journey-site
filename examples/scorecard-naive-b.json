@@ -1,0 +1,117 @@
+{
+  "schema": "uart-verify-scorecard@1",
+  "generated_at": "2026-12-10T15:45:57Z",
+  "toolchain": {
+    "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "python": "3.12.16",
+    "weights": {
+      "C1_clean_frames": 1,
+      "C2_deadline_exact": 2,
+      "C3_glitch_reject": 2,
+      "C4_sustained_offset": 3,
+      "C5_overflow_policy": 1,
+      "C6_powerup_defined": 1
+    },
+    "total_weight": 10
+  },
+  "matrix": [
+    {
+      "name": "gold_ref",
+      "checks": {
+        "C1_clean_frames": true,
+        "C2_deadline_exact": true,
+        "C3_glitch_reject": true,
+        "C4_sustained_offset": true,
+        "C5_overflow_policy": true,
+        "C6_powerup_defined": true
+      },
+      "score": 1.0,
+      "sanity": 0,
+      "sustained": 0
+    },
+    {
+      "name": "starter(as given)",
+      "checks": {
+        "C1_clean_frames": false,
+        "C2_deadline_exact": true,
+        "C3_glitch_reject": false,
+        "C4_sustained_offset": false,
+        "C5_overflow_policy": false,
+        "C6_powerup_defined": false
+      },
+      "score": 0.2,
+      "sanity": 0,
+      "sustained": 10
+    },
+    {
+      "name": "naive_a_fifo32",
+      "checks": {
+        "C1_clean_frames": false,
+        "C2_deadline_exact": true,
+        "C3_glitch_reject": false,
+        "C4_sustained_offset": false,
+        "C5_overflow_policy": false,
+        "C6_powerup_defined": false
+      },
+      "score": 0.2,
+      "sanity": 0,
+      "sustained": 10
+    },
+    {
+      "name": "naive_b_cpb870",
+      "checks": {
+        "C1_clean_frames": true,
+        "C2_deadline_exact": false,
+        "C3_glitch_reject": true,
+        "C4_sustained_offset": true,
+        "C5_overflow_policy": true,
+        "C6_powerup_defined": true
+      },
+      "score": 0.8,
+      "sanity": 0,
+      "sustained": 0
+    },
+    {
+      "name": "naive_c_edge_resync",
+      "checks": {
+        "C1_clean_frames": true,
+        "C2_deadline_exact": true,
+        "C3_glitch_reject": false,
+        "C4_sustained_offset": true,
+        "C5_overflow_policy": true,
+        "C6_powerup_defined": true
+      },
+      "score": 0.8,
+      "sanity": 0,
+      "sustained": 0
+    }
+  ],
+  "separation": {
+    "gold": 1.0,
+    "max_naive": 0.8,
+    "delta": 0.2,
+    "sound": true
+  },
+  "design": {
+    "name": "my_design.v",
+    "sha256": "0af0de1b647eccd3ee4a5b021c12f7493d4cb4f0f90186f0e7072a42e310aa6a",
+    "bytes": 5462
+  },
+  "candidate": {
+    "name": "my_design.v",
+    "checks": {
+      "C1_clean_frames": true,
+      "C2_deadline_exact": false,
+      "C3_glitch_reject": true,
+      "C4_sustained_offset": true,
+      "C5_overflow_policy": true,
+      "C6_powerup_defined": true
+    },
+    "score": 0.8,
+    "sanity": 0,
+    "sustained": 0,
+    "sha256": "0af0de1b647eccd3ee4a5b021c12f7493d4cb4f0f90186f0e7072a42e310aa6a",
+    "bytes": 5462
+  },
+  "log": "gold_ref             checks[1 1 1 1 1 1]  score=1.00  shipped_bench(sanity=0, sustained=0)\nstarter(as given)    checks[. 1 . . . .]  score=0.20  shipped_bench(sanity=0, sustained=10)\nnaive_a_fifo32       checks[. 1 . . . .]  score=0.20  shipped_bench(sanity=0, sustained=10)\nnaive_b_cpb870       checks[1 . 1 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)\nnaive_c_edge_resync  checks[1 1 . 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)\n\nseparation = gold 1.00 - max(naive) 0.80 = 0.20  -> sound\ncheck order: C1_clean_frames(w1) C2_deadline_exact(w2) C3_glitch_reject(w2) C4_sustained_offset(w3) C5_overflow_policy(w1) C6_powerup_defined(w1)\n\ncandidate my_design.v\n                     checks[1 . 1 1 1 1]  score=0.80  shipped_bench(sanity=0, sustained=0)\nsha256 0af0de1b647eccd3ee4a5b021c12f7493d4cb4f0f90186f0e7072a42e310aa6a"
+}

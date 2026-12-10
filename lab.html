@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Lab — grade text with a real model, your key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">journey<em>.lab</em></a>
+    <div class="links">
+      <a href="index.html">Journey</a>
+      <a href="verifier.html">Verifier</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="lab.html" class="active">Key Lab</a>
+      <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero" style="padding-bottom:40px">
+    <div class="eyebrow mono" style="color:var(--accent);font-size:11px;letter-spacing:.14em;text-transform:uppercase">02 — the working agent</div>
+    <h1>Grade text with a real model.<br><em>Your key. Your evidence.</em></h1>
+    <p class="lede">
+      A real annotation loop, not a mockup: the model pre-annotates every check with quoted
+      evidence, you adjudicate each verdict, the tool measures model-vs-human agreement and
+      exports a complete audit record — exact prompt, raw response, final scores. Anyone with
+      an API key can test the claim end to end, in this browser tab.
+    </p>
+  </header>
+
+  <div class="notice err" id="errorBox" style="display:none"></div>
+
+  <section class="block" style="border-top:none;padding-top:0">
+    <div class="sec-head"><span class="secnum">01</span><h2>Settings — the switchboard</h2></div>
+    <p class="sec-sub">
+      This site ships with <b>zero keys in its code</b> — there is nothing to find, and nothing of ours to leak.
+      Each tester brings their own: pick a provider below, paste your key, and it is stored in
+      <span class="mono">localStorage</span> on your machine only, sent exclusively to the base URL you set.
+      Works with any OpenAI-compatible <span class="mono">/chat/completions</span> endpoint that permits browser (CORS) calls:
+      OpenAI, OpenRouter and Groq do; local Ollama needs <span class="mono">OLLAMA_ORIGINS=*</span>.
+    </p>
+    <div class="panel">
+      <div class="three-col">
+        <div class="field"><label>provider preset</label>
+          <select id="providerSel">
+            <option value="">choose a provider…</option>
+            <option value="https://api.openai.com/v1">OpenAI — api.openai.com/v1</option>
+            <option value="https://openrouter.ai/api/v1">OpenRouter — openrouter.ai/api/v1 (has :free models)</option>
+            <option value="https://api.groq.com/openai/v1">Groq — api.groq.com/openai/v1</option>
+            <option value="http://localhost:11434/v1">Ollama local — localhost:11434/v1</option>
+          </select>
+          <p class="mono" style="font-size:11.5px;color:var(--faint);margin:6px 0 0">picking one fills the base url — or type any custom endpoint</p>
+        </div>
+        <div class="field"><label>base url (openai-compatible)</label><input type="text" id="baseUrl" class="mono" value="https://api.openai.com/v1"></div>
+        <div class="field"><label>model</label><input type="text" id="model" class="mono" placeholder="e.g. gpt-4o-mini, glm-4.6, llama-3.3-70b"></div>
+      </div>
+      <div class="field" style="margin-bottom:12px"><label>api key — yours only, pasted here, stays local</label><input type="password" id="apiKey" class="mono" placeholder="paste your key — it exists nowhere in this site's code"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn small primary" id="saveSettings">save settings</button>
+        <button class="btn small ghost" id="wipeSettings">wipe key</button>
+        <span class="mono" id="keyStatus" style="font-size:11.5px;color:var(--faint)"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">02</span><h2>Rubric + submission</h2></div>
+    <p class="sec-sub">Start with the shipped rubric and its deliberately flawed sample answer — the flaws mirror the two UART trap failure modes — or import your own rubric as JSON.</p>
+    <div class="two-col">
+      <div class="field">
+        <label>rubric</label>
+        <select id="rubricSel">
+          <option value="llm" selected>UART answer — model grading demo (6 weighted checks)</option>
+          <option value="custom">custom — imported JSON</option>
+        </select>
+        <p class="mono" id="rubricName" style="font-size:12px;color:var(--muted);margin:8px 0 0"></p>
+        <p class="mono" id="rubricNote" style="font-size:11.5px;color:var(--faint);margin:4px 0 0"></p>
+      </div>
+      <div id="customWrap" style="display:none">
+        <div class="field"><label>rubric json — {"name":"…","items":[{"id","title","weight"}]}</label>
+          <textarea id="customJson" class="mono" style="min-height:96px" placeholder='{"name":"my rubric","items":[{"id":"R1","title":"cites a source","weight":2}]}'></textarea></div>
+        <button class="btn small ghost" id="importRubric">import rubric</button>
+        <span class="mono" id="importStatus" style="font-size:11.5px;color:var(--faint);margin-left:10px"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label>submission under test (edit freely)</label>
+      <textarea id="submission"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="gradeBtn">grade with model</button>
+      <button class="btn ghost" id="demoBtn">demo response (pre-recorded, no network)</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">03</span><h2>Adjudicate</h2></div>
+    <p class="sec-sub">Model verdicts arrive with quoted evidence. You get the final word on every check — the overrides are the interesting data.</p>
+    <div class="verdict-line" id="agreement"></div>
+    <div id="results"></div>
+    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
+      <button class="btn small" id="exportJson">export audit json</button>
+      <button class="btn small" id="exportMd">export audit markdown</button>
+    </div>
+    <p class="sec-sub" style="margin-top:14px;font-size:13px;color:var(--faint)">
+      The audit export contains the full prompt, the raw model response, both verdict sets and the agreement
+      stats — but never your key. That file is the evidence: re-run the call, compare, challenge the grades.
+    </p>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <a class="accent" href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">github.com/agenticweeb/ai-learning-journey</a>
+    <span class="mono"> · static pages · no backend · no trackers · your key never leaves this tab except to the endpoint you chose</span>
+  </div>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/lab.js"></script>
+</body>
+</html>

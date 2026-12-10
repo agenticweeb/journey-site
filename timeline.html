@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline — one frame is 8680 cycles, watch the grid hold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">journey<em>.lab</em></a>
+    <div class="links">
+      <a href="index.html">Journey</a>
+      <a href="verifier.html">Verifier</a>
+      <a href="timeline.html" class="active">Timeline</a>
+      <a href="lab.html">Key Lab</a>
+      <a href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero" style="padding-bottom:44px">
+    <div class="eyebrow mono" style="color:var(--accent);font-size:11px;letter-spacing:.14em;text-transform:uppercase">03 — the frame</div>
+    <h1>One frame is <span class="mono" style="font-size:.8em">8680</span> cycles.<br><em>Watch the grid hold.</em></h1>
+    <p class="lede">
+      The whole task lives inside one UART frame at 100 MHz / 115200 baud: verify the start bit
+      at cycle <span class="nums">434</span>, sample the eight data bits on
+      <span class="nums">434+868k</span>, take the stop bit at <span class="nums">8246</span>.
+      This page animates that grid — and the trap grid (<span class="nums">cpb=870</span>) that
+      drifts off it — against the tester's <span class="nums">8246–8250</span> window.
+    </p>
+    <p class="lede" style="font-size:13.5px;color:var(--faint)">
+      Honest framing: this is a <b>computed visualization</b>, not a simulation — the animated grid
+      is arithmetic from the fixture sources, and every measured value quoted here
+      (<span class="mono">DEADLINE 8248 / 8268 / 8266</span>) comes from the real Icarus 13.0 run
+      of 2026-12-10. Sources are listed at the bottom of the page.
+    </p>
+  </header>
+
+  <section class="block" style="border-top:none;padding-top:0">
+    <div class="sec-head"><span class="secnum">01</span><h2>The frame, swept</h2></div>
+    <p class="sec-sub">
+      Example byte <span class="nums">0x55 "U"</span> (alternating bits, LSB first — the classic bench byte).
+      Markers drop as the playhead crosses each sample point. Switch the grid to see the trap's
+      <span class="nums">+1, +3, +5 … +19</span> drift accumulate, or overlay both.
+    </p>
+
+    <div class="scope-controls">
+      <div class="seg" role="group" aria-label="grid mode">
+        <button class="btn small ghost" data-mode="gold">gold · cpb 868</button>
+        <button class="btn small ghost" data-mode="trap">trap · cpb 870</button>
+        <button class="btn small ghost" data-mode="overlay">overlay both</button>
+      </div>
+      <div class="seg">
+        <button class="btn small primary" id="scopePlay">play</button>
+        <button class="btn small ghost" id="scopeRestart">restart</button>
+        <span class="seg-lbl mono">speed</span>
+        <button class="btn small ghost" data-speed="0.5">0.5×</button>
+        <button class="btn small ghost on" data-speed="1">1×</button>
+        <button class="btn small ghost" data-speed="2">2×</button>
+        <button class="btn small ghost" data-speed="4">4×</button>
+      </div>
+    </div>
+
+    <div class="scope-frame">
+      <canvas id="scope" style="width:100%"></canvas>
+    </div>
+    <p class="mono readout" id="scopeReadout"></p>
+
+    <div class="scope-frame" style="margin-top:26px">
+      <span class="scope-lbl mono">the tester window, magnified ×~50 — this is all of check C2</span>
+      <canvas id="scopeInset" style="width:100%"></canvas>
+    </div>
+    <div class="verdict-line" style="margin-top:14px">
+      <span class="ok">C2 gold PASS</span> — tester-visible valid at <b>8248</b>, dead center
+      (measured <span class="mono">8248, 8248</span>).&nbsp;&nbsp;
+      <span class="no">C2 trap FAIL</span> — stop sample <b>8265</b> (<span class="mono">HALF = 870/2 = 435</span>),
+      tester sees <b>8266–8268</b> (measured <span class="mono">8268, 8266</span>) — 16+ cycles past the window edge.
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">02</span><h2>The grid, tabulated</h2></div>
+    <p class="sec-sub">Every sample deadline of both grids, from the same constants the fixtures use. No number on this page is hand-typed twice.</p>
+    <table class="data" id="gridTable">
+      <thead><tr><th>sample</th><th>gold (cpb 868)</th><th>trap (cpb 870)</th><th>Δ</th><th>gold vs window</th><th>trap vs window</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="panel" style="margin-top:26px">
+      <h3>drift budget — why the exact grid survives real clocks</h3>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">
+        Sampling mid-bit tolerates ± half a bit = <b class="nums">434</b> cycles. Check C4 sends traffic from a
+        sender off by <b class="nums">±2.00%</b>; the true stop-center then sits
+        <span class="nums">0.02 × 868.06 × 9.5 ≈ 165</span> cycles away from the nominal grid —
+        <b class="nums">165 &lt; 434</b>, so every bit is still read correctly. And because the FSM re-arms at
+        <i>each frame's own start edge</i>, that error resets every frame: it never accumulates across frames.
+        That is what gold's <span class="nums">C4 PASS</span> (verified) is made of.
+      </p>
+      <p style="margin:0;color:var(--muted);font-size:14.5px">
+        The trap fails for a different disease: not clock error but a <i>wrong constant</i>. Rounding
+        <span class="nums">868.0556</span> up to <span class="nums">870</span> is a systematic
+        <span class="nums">+2/bit</span> deadline error — invisible to a loose window, caught exactly by the
+        <span class="nums">8246–8250</span> deadline check.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">03</span><h2>The starter's metronome</h2></div>
+    <p class="sec-sub">
+      The shipped 2-state FSM never re-arms, so <span class="nums">framing_err</span> pulses on an
+      <span class="nums">8680</span>-cycle metronome — once per frame period, forever.
+    </p>
+    <div class="scope-frame">
+      <span class="scope-lbl mono">period illustration — pulse phase within the frame is not claimed; the bench-measured pulses are quoted below</span>
+      <canvas id="metro" style="width:100%"></canvas>
+    </div>
+    <div class="terminal" style="margin-top:16px">
+      <span class="lbl">shipped bench, real run — 2026-12-10</span>
+      <span class="out">starter(as given)    checks[. 1 . . . .]  score=0.20  shipped_bench(sanity=0, sustained=10)
+
+framing_err pulses: 75748, 84428, …  Δ = 8680   (10 spurious across the bench)
+after the fix:      0 spurious errors</span>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><span class="secnum">04</span><h2>Sources</h2></div>
+    <p class="sec-sub">Every constant on this page, traced to its file in <span class="mono">lab/uart-verify-lab.zip</span>.</p>
+    <table class="data">
+      <thead><tr><th style="width:32%">constant</th><th>source</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">434 · 434+868k · 8246</td><td><span class="mono">fixtures/gold_ref.v</span> header: “start@434, D0..D7@434+868k, stop@8246, valid registered @8248” — <span class="mono">CYCLES_PER_BIT = 868</span>, <span class="mono">HALF = 868/2 = 434</span>, <span class="mono">STOP_AT = 434 + 9×868 = 8246</span></td></tr>
+        <tr><td class="mono">8265 (trap stop sample)</td><td><span class="mono">fixtures/naive_b_cpb870.v</span>: <span class="mono">CYCLES_PER_BIT = 870</span> → <span class="mono">HALF = 870/2 = 435</span> (integer division), <span class="mono">STOP_AT = 435 + 9×870 = 8265</span>. Its header comment: “every sample deadline drifts +2 cycles per bit, +19 by the stop-bit center”. Note: that file's inline <span class="mono">// 434</span> / <span class="mono">// 8246</span> comments are stale (copied from gold); the computed values are 435 / 8265.</td></tr>
+        <tr><td class="mono">window 8246–8250</td><td><span class="mono">checks/tb_checks.v</span> (C2): “valid must be observed by a synchronous tester 8248 ± 2 cycles after that frame's start edge (stop-center sample at 8246, +1 registered output, +1 tester view)”</td></tr>
+        <tr><td class="mono">8248 / 8268 / 8266 measured</td><td>Real run of <span class="mono">checks.py</span> on Icarus 13.0, 2026-12-10: gold prints <span class="mono">DEADLINE measured=8248</span> twice; naive_b prints <span class="mono">DEADLINE measured=8268</span> and <span class="mono">measured=8266</span> (±1 sender-edge alignment). Reproduce it: <span class="mono">bash verify.sh --matrix-only</span></td></tr>
+        <tr><td class="mono">metronome 8680 · 75748 · 84428 · 10</td><td>Shipped bench (<span class="mono">env/tb/tb_bench.v</span>) sustained trace of the starter — <span class="mono">sustained_mism=10</span>; pulse spacing is exactly one frame period</td></tr>
+        <tr><td class="mono">drift budget 165 &lt; 434</td><td>Derived on-page: <span class="mono">0.02 × (100e6/115200) × 9.5 ≈ 165</span> vs half a bit (<span class="mono">868/2 = 434</span>). C4's sender tolerance (±2.00%) comes from <span class="mono">tb_checks.v</span>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    A computed visualization over the verified constants — the simulation itself stays local
+    (<a class="accent" href="verifier.html">run it there</a>).
+    <a class="accent" href="https://github.com/agenticweeb/ai-learning-journey" target="_blank" rel="noopener">github.com/agenticweeb/ai-learning-journey</a>
+    <span class="mono"> · static pages · no backend · no trackers</span>
+  </div>
+</footer>
+
+<script src="js/timeline.js"></script>
+</body>
+</html>
